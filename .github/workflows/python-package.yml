@@ -64,6 +64,12 @@ jobs:
     - name: Verify graphviz
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       run: docker run --rm --entrypoint python duckdynasty/duckbot:latest -c 'from duckbot.cogs.games.satisfy.graph import solution_graph; assert solution_graph({}).getbuffer().nbytes > 0'
+    - name: Verify satisfy solve
+      if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      run: docker run --rm --entrypoint python duckdynasty/duckbot:latest -c 'from duckbot.cogs.games.satisfy.factory import Factory; from duckbot.cogs.games.satisfy.graph import solution_graph; from duckbot.cogs.games.satisfy.item import Item; from duckbot.cogs.games.satisfy.recipe import as_slooped, default; from duckbot.cogs.games.satisfy.solver import optimize; solution = optimize(Factory(inputs=Item.IronOre * 30, targets=Item.IronIngot * 30, recipes={x for r in default() for x in as_slooped(r)})); assert solution; assert solution_graph(solution).getbuffer().nbytes > 0'
+    - name: Verify satisfy balance
+      if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      run: docker run --rm --entrypoint python duckdynasty/duckbot:latest -c 'from duckbot.cogs.games.satisfy.balancer import balance, parse_rates; from duckbot.cogs.games.satisfy.graph import balancer_graph; assert balancer_graph(balance(parse_rates("30"), parse_rates("1/29"))).getbuffer().nbytes > 0'
     - name: Verify matplotlib
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       run: docker run --rm --entrypoint python duckdynasty/duckbot:latest -c 'import io, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; fig, ax = plt.subplots(); ax.plot([0, 1, 2], [2, 1, 0]); buf = io.BytesIO(); fig.savefig(buf, format="png"); assert buf.getbuffer().nbytes > 0'
