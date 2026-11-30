@@ -1,3 +1,4 @@
+import asyncio
 from typing import List, Optional
 
 import discord
@@ -8,8 +9,9 @@ from discord.ext.commands import Cog, Context, hybrid_group
 from duckbot.util.choices import choices
 from duckbot.util.embeds import group_by_max_length
 
+from .balancer import balance, parse_rates
 from .factory import Factory
-from .graph import solution_graph
+from .graph import balancer_graph, solution_graph
 from .item import Item
 from .pretty import factory_embed, solution_embed
 from .recipe import all, as_slooped
@@ -159,6 +161,14 @@ class Satisfy(Cog):
         else:
             await context.send("No.", delete_after=60)
 
+    @satisfy.command(name="balance", description="Draws a load balancer which splits the inputs into exactly the outputs.")
+    async def balance(self, context: Context, inputs: str, outputs: str):
+        async with context.typing():
+            balancer = await asyncio.to_thread(balance, parse_rates(inputs), parse_rates(outputs))
+            message = f"**{inputs}** to **{outputs}** using {balancer.splitters} splitters and {balancer.mergers} mergers"
+            graph = await asyncio.to_thread(balancer_graph, balancer)
+            await context.send(message, file=discord.File(graph, filename="balancer.png"))
+
     @add_input.autocomplete("item")
     @add_target.autocomplete("item")
     @toggle_maximize.autocomplete("item")
@@ -203,6 +213,7 @@ class Satisfy(Cog):
     @exclude_recipe.error
     @limit_recipe.error
     @solve.error
+    @balance.error
     async def on_error(self, context: Context, error):
         await context.send(str(error), delete_after=60)
 
