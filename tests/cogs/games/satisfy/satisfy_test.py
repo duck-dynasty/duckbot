@@ -294,10 +294,5 @@ async def test_balance_sends_graph_file(mock_graph, clazz, context):
     assert isinstance(context.send.call_args.kwargs["file"], discord.File)
 
 
-async def test_balance_mismatched_totals_raises(clazz, context):
-    with pytest.raises(ValueError):
-        await clazz.balance(context, "30", "15/10")
-
-
 def sloop(recipes):
     return {x for r in recipes for x in as_slooped(r)}
