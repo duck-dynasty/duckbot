@@ -1,6 +1,6 @@
 import io
 
-from duckbot.cogs.games.satisfy.balancer import balance, parse_rates
+from duckbot.cogs.games.satisfy.balancer import balance
 from duckbot.cogs.games.satisfy.graph import balancer_graph, solution_graph
 from duckbot.cogs.games.satisfy.item import Item
 from duckbot.cogs.games.satisfy.recipe import ModifiedRecipe, all
@@ -50,6 +50,6 @@ def test_solution_graph_seek_position_is_zero():
 
 
 def test_balancer_graph_returns_png():
-    result = balancer_graph(balance(parse_rates("30"), parse_rates("1/29")))
+    result = balancer_graph(balance("30", "1/29"))
     assert isinstance(result, io.BytesIO)
     assert result.read(4) == b"\x89PNG"

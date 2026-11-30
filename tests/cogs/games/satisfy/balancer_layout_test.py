@@ -3,7 +3,7 @@ from unittest import mock
 
 import pytest
 
-from duckbot.cogs.games.satisfy.balancer import balance, parse_rates
+from duckbot.cogs.games.satisfy.balancer import balance
 from duckbot.cogs.games.satisfy.balancer_layout import half_size, kind, layout
 
 EXAMPLES = [("30", "30"), ("30", "15/15"), ("30", "1/29"), ("60", "29/31"), ("1200", "240/240/240/240/240"), ("100", "2/3/5/7/11/13/17/19/23"), ("780/480/270", "571/503/456")]
@@ -12,7 +12,7 @@ EXAMPLES = [("30", "30"), ("30", "15/15"), ("30", "1/29"), ("60", "29/31"), ("12
 @pytest.fixture(params=EXAMPLES, ids=lambda example: " to ".join(example))
 def balancer(request):
     inputs, outputs = request.param
-    return balance(parse_rates(inputs), parse_rates(outputs))
+    return balance(inputs, outputs)
 
 
 def side(drawing, node, cell):
@@ -61,4 +61,4 @@ def test_layout_belts_avoid_nodes(balancer):
 @mock.patch("duckbot.cogs.games.satisfy.balancer_layout._Router.route", return_value=None)
 def test_layout_no_routes_raises(mock_route):
     with pytest.raises(ValueError, match="too tangled"):
-        layout(balance(parse_rates("30"), parse_rates("15/15")))
+        layout(balance("30", "15/15"))

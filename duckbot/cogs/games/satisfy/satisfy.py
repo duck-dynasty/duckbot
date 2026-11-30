@@ -9,7 +9,7 @@ from discord.ext.commands import Cog, Context, hybrid_group
 from duckbot.util.choices import choices
 from duckbot.util.embeds import group_by_max_length
 
-from .balancer import balance, parse_rates
+from .balancer import balance
 from .factory import Factory
 from .graph import balancer_graph, solution_graph
 from .item import Item
@@ -164,7 +164,7 @@ class Satisfy(Cog):
     @satisfy.command(name="balance", description="Draws a load balancer which splits the inputs into exactly the outputs.")
     async def balance(self, context: Context, inputs: str, outputs: str):
         async with context.typing():
-            balancer = await asyncio.to_thread(balance, parse_rates(inputs), parse_rates(outputs))
+            balancer = await asyncio.to_thread(balance, inputs, outputs)
             message = f"**{inputs}** to **{outputs}** using {balancer.splitters} splitters and {balancer.mergers} mergers"
             graph = await asyncio.to_thread(balancer_graph, balancer)
             await context.send(message, file=discord.File(graph, filename="balancer.png"))
