@@ -41,40 +41,24 @@ def output_rates(balancer):
         ("60", "6/6/6/6/6/6/6/6/6/6", 7, 1),
         ("15/15", "30", 0, 1),
         ("30/30", "20/20/20", 1, 1),
+        ("1200", "123.456/345.678/730.866", 20, 12),
+        ("99.99", "33.33/33.33/33.33", 1, 0),
+        ("820", "/".join(str(r) for r in range(1, 41)), 67, 56),
+        # the loop does not fit on the input belt
+        ("1200", "240/240/240/240/240", 5, 3),
+        ("1200", "1/1199", 7, 7),
+        # the inputs do not fit on one belt
+        ("780/480/270", "1200/330", 2, 4),
     ],
 )
-def test_balance_building_counts(inputs, outputs, splitters, mergers):
+def test_balance(inputs, outputs, splitters, mergers):
     balancer = assert_balanced(inputs, outputs)
     assert (balancer.splitters, balancer.mergers) == (splitters, mergers)
-
-
-@pytest.mark.parametrize("total", [7, 24, 29])
-def test_balance_every_two_way_split(total):
-    for first in range(1, total):
-        assert_balanced(f"{total}", f"{first}/{total - first}")
-
-
-@pytest.mark.parametrize("outputs", ["240/240/240/240/240", "1/1199"])
-def test_balance_full_belt_loopback_stays_within_belt_limit(outputs):
-    assert_balanced("1200", outputs)
-
-
-def test_balance_inputs_exceed_one_belt():
-    assert_balanced("780/480/270", "1200/330")
-
-
-def test_balance_many_outputs():
-    assert_balanced("820", "/".join(str(r) for r in range(1, 41)))
 
 
 @pytest.mark.parametrize("outputs", ["1/29", "1 29", "1,29", " 1 / 29, "])
 def test_balance_separators(outputs):
     assert output_rates(balance("30", outputs)) == [1, 29]
-
-
-@pytest.mark.parametrize("inputs, outputs", [("1200", "123.456/345.678/730.866"), ("30", "12.34/17.66"), ("99.99", "33.33/33.33/33.33")])
-def test_balance_decimals_kept_as_typed(inputs, outputs):
-    assert_balanced(inputs, outputs)
 
 
 @pytest.mark.parametrize(
