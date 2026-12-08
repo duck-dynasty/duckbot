@@ -4,7 +4,7 @@ from discord.ext import commands
 
 from duckbot.util.messages import get_message_reference, try_delete
 
-WRAPPERS = ["**", "*", "`"]
+WRAPPERS = ["**", "*"]
 
 
 class MockText(commands.Cog):
