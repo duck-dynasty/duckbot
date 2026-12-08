@@ -339,6 +339,19 @@ def test_optimize_maximize_leftovers_go_to_next_item():
     assert optimize(f) == {copper_alloy: approx(6), recipe_by_name("IronIngot"): approx(10)}
 
 
+def test_optimize_maximize_multiple_items_with_sloop_returns_chain():
+    f = factory(input=Item.IronOre * 480, maximize=[Item.Rotor, Item.IronRod], sloops=1)
+    assert optimize(f) == {
+        recipe_by_name("IronIngot"): approx(16),
+        recipe_by_name("IronPipe", sloops=1): approx(1),
+        recipe_by_name("IronWire"): approx(20 / 3),
+        recipe_by_name("CastScrew"): approx(13.18511),
+        recipe_by_name("Rotor"): approx(6.59256),
+        recipe_by_name("SteelRotor"): approx(5),
+        recipe_by_name("IronRod"): approx(8.79019),
+    }
+
+
 def test_optimize_input_beyond_map_limit_is_usable():
     f = factory(input=Item.IronOre * 100_000, target=Item.IronIngot * 30, recipes=[recipe_by_name("IronIngot").original_recipe, recipe_by_name("IronOre").original_recipe])
     assert optimize(f) == {recipe_by_name("IronIngot"): approx(1)}
