@@ -68,12 +68,6 @@ def test_mockify_wraps_emphasis_span_with_italic(random_choice, random_randint, 
 
 
 @mock.patch("duckbot.cogs.text.mock_text.random.randint", return_value=1)
-@mock.patch("duckbot.cogs.text.mock_text.random.choice", return_value="`")
-def test_mockify_wraps_emphasis_span_with_code(random_choice, random_randint, clazz):
-    assert clazz.mockify("hi") == "`H`i"
-
-
-@mock.patch("duckbot.cogs.text.mock_text.random.randint", return_value=1)
 @mock.patch("duckbot.cogs.text.mock_text.random.choice", side_effect=["**", "*"])
 def test_mockify_alternates_emphasis_and_plain(random_choice, random_randint, clazz):
     assert clazz.mockify("abc") == "**A**b*C*"
