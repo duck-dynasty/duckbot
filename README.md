@@ -29,7 +29,7 @@ The `dev` extras will also install development dependencies, like `pytest`. The 
 You'll also need [graphviz](https://graphviz.org/) installed to render graphs and run the test suite.
 
 ```sh
-sudo apt install graphviz
+sudo apt install graphviz libgvplugin-neato-layout8  # plugin needed for graphviz >= 14
 ```
 
 ### Run Tests & Formatter
