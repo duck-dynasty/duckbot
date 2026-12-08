@@ -287,5 +287,12 @@ async def test_solve_sends_graph_file(mock_opt, mock_graph, clazz, context, defa
     assert isinstance(last_call_kwargs["file"], discord.File)
 
 
+@mock.patch("duckbot.cogs.games.satisfy.satisfy.balancer_graph", return_value=io.BytesIO(b"fake-png"))
+async def test_balance_sends_graph_file(mock_graph, clazz, context):
+    await clazz.balance(context, "30", "15/15")
+    context.send.assert_called_once_with("**30** to **15/15** using 1 splitters and 0 mergers", file=mock.ANY)
+    assert isinstance(context.send.call_args.kwargs["file"], discord.File)
+
+
 def sloop(recipes):
     return {x for r in recipes for x in as_slooped(r)}

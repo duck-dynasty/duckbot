@@ -133,6 +133,16 @@ Note that values like "12.34 constructor" does not mean you need to build 13 con
 
 Slooped up machines are depicted in the recipe name. It will be something like _Recipe @ 250% + 2.0x_. The `%` is the clock rate, while `x` is the sloop production multiplier. This is also described in the amount of machines line.
 
+```
+/satisfy balance   inputs outputs
+```
+
+Draws a load balancer which splits `inputs` into exactly `outputs` using only splitters and mergers. Both are lists of rates per minute, separated by slashes, commas, or spaces. For example, `/satisfy balance 30 1/29` splits 30/min into 1/min and 29/min. This does not use the factory at all.
+
+The inputs and outputs need to have the same total. Dashed belts loop back into the system. Each belt is labelled with its rate so you know which tier to build, though the diagram can use up to Mk.6 belts (1200/min).
+
+The balancer aims to use few buildings, but it is not guaranteed to be the smallest one possible.
+
 ## Possible Errors
 
 **Why do you hate possible?**\
