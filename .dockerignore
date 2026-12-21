@@ -10,8 +10,8 @@ venv/
 .venv/
 *.egg-info/
 build/
-*.pyc
-__pycache__/
+**/*.pyc
+**/__pycache__/
 .pytest_cache/
 .coverage
 
@@ -23,7 +23,7 @@ weather.png
 .aws
 .claude
 .vscode
-.env
+**/.env
 sonar-project.properties
 
 # Docs / repo metadata
