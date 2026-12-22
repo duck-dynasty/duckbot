@@ -1,4 +1,3 @@
-from functools import reduce
 from math import isclose
 from typing import List, Optional
 
@@ -96,18 +95,17 @@ def amount_by_item_expressions(factory: Factory, recipes: List[ModifiedRecipe], 
     TotalIronPlate = -TargetIronPlate + x2*20*RecipeIronPlate + other recipes...
     """
 
-    def cost(recipe: ModifiedRecipe, use: Var | LinExpr):
-        costs = {item: -use * rate for item, rate in recipe.inputs.items()}
-        income = {item: use * rate for item, rate in recipe.outputs.items()}
-        return costs, income
-
-    recipe_costs = [sum_by_item(*cost(r, v)) for r, v in zip(recipes, use_recipe)]
-    initial_conditions = sum_by_item(factory.inputs, {i: -r for i, r in factory.targets.items()})
-    return reduce(sum_by_item, recipe_costs, initial_conditions)
-
-
-def sum_by_item(lhs: dict[Item, LinExpr], rhs: dict[Item, LinExpr]) -> dict[Item, LinExpr]:
-    return {item: lhs.get(item, LinExpr(const=0)) + rhs.get(item, LinExpr(const=0)) for item in Item if (item in lhs or item in rhs)}
+    amounts = {}
+    for item, rate in factory.inputs.items():
+        amounts.setdefault(item, LinExpr()).add_const(rate)
+    for item, rate in factory.targets.items():
+        amounts.setdefault(item, LinExpr()).add_const(-rate)
+    for recipe, use in zip(recipes, use_recipe):
+        for item, rate in recipe.inputs.items():
+            amounts.setdefault(item, LinExpr()).add_var(use, -rate)
+        for item, rate in recipe.outputs.items():
+            amounts.setdefault(item, LinExpr()).add_var(use, rate)
+    return {item: amounts[item] for item in Item if item in amounts}
 
 
 def items_must_be_non_negative(model: Model, amount_by_item: dict[Item, LinExpr]):
