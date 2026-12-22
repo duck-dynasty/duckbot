@@ -1,5 +1,5 @@
 name: Build and Push DuckBot Docker Image
-description: builds and pushes the duckbot docker image to docker hub
+description: builds and pushes the duckbot docker image to docker hub, then deletes images older than 30 days
 
 inputs:
   docker-pass:
@@ -43,3 +43,23 @@ runs:
         --tag ${{ steps.image.outputs.commit }} \
         --platform=linux/amd64 \
         --push
+
+  - name: Delete Old Docker Images
+    shell: bash
+    continue-on-error: true
+    env:
+      DOCKER_PASS: ${{ inputs.docker-pass }}
+    run: |
+      set -euo pipefail
+      tags=https://hub.docker.com/v2/repositories/duckdynasty/duckbot/tags
+      token=$(jq -n '{identifier: "duckdynasty", secret: env.DOCKER_PASS}' \
+        | curl -sSf --json @- https://hub.docker.com/v2/auth/token | jq -er .access_token)
+
+      # checks the 100 oldest tags, always keeping latest and the 5 newest pushes
+      curl -sSf "$tags?page_size=100&ordering=-last_updated" \
+        | jq -r '.results | map(select(.name != "latest")) | sort_by(.tag_last_pushed) | .[:-5][]
+            | select(.tag_last_pushed < (now - 30 * 86400 | todate)) | .name' \
+        | while read -r tag; do
+            echo "deleting $tag"
+            curl -sSf -X DELETE -H "Authorization: Bearer $token" "$tags/$tag/"
+          done

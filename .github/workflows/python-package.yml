@@ -163,9 +163,3 @@ jobs:
           --require-approval never \
           --progress events
         echo "::endgroup::"
-
-    - name: Prune Old Docker Images
-      uses: ./.github/actions/prune-docker-images
-      continue-on-error: true
-      with:
-        docker-pass: ${{ secrets.DOCKER_PASS }}
