@@ -1,0 +1,36 @@
+name: Prune DuckBot Docker Images
+description: deletes duckbot docker images older than 30 days from docker hub
+
+inputs:
+  docker-pass:
+    description: the docker hub password
+    required: true
+
+runs:
+  using: composite
+  steps:
+  - name: Delete Old Docker Images
+    shell: bash
+    env:
+      DOCKER_PASS: ${{ inputs.docker-pass }}
+    run: |
+      set -euo pipefail
+      hub=https://hub.docker.com/v2
+      token=$(jq -n '{identifier: "duckdynasty", secret: env.DOCKER_PASS}' \
+        | curl -sSf --retry 5 --json @- "$hub/auth/token" | jq -er .access_token)
+
+      cutoff=$(date -u -d '30 days ago' +%FT%TZ)
+      url="$hub/repositories/duckdynasty/duckbot/tags?page_size=100"
+      old=()
+      while [ "$url" != null ]; do
+        page=$(curl -sSf --retry 5 "$url")
+        mapfile -t -O "${#old[@]}" old < <(jq -r --arg cutoff "$cutoff" \
+          '.results[] | select(.name != "latest" and .tag_last_pushed < $cutoff) | .name' <<< "$page")
+        url=$(jq -r .next <<< "$page")
+      done
+
+      echo "deleting ${#old[@]} images pushed before $cutoff"
+      for tag in "${old[@]}"; do
+        echo "$tag"
+        curl -sSf --retry 5 -X DELETE -H "Authorization: Bearer $token" "$hub/repositories/duckdynasty/duckbot/tags/$tag/"
+      done
