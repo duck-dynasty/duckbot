@@ -25,13 +25,10 @@ class Mention(commands.Cog):
 
     @commands.Cog.listener("on_message")
     async def respond_to_mention(self, message: discord.Message):
-        if message.author.bot or self.bot.user not in message.mentions:
-            return
-        if self.explain.is_what(message):  # handled by Explain
-            return
-        async with message.channel.typing():
-            response = await self.respond(message)
-            await message.reply(response[:MAX_MESSAGE_LENGTH], allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=False))
+        if not message.author.bot and self.bot.user in message.mentions and not self.explain.is_what(message):
+            async with message.channel.typing():
+                response = await self.respond(message)
+                await message.reply(response[:MAX_MESSAGE_LENGTH], allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=False))
 
     async def respond(self, message: discord.Message) -> str:
         history = [m async for m in message.channel.history(limit=5, before=message)]
