@@ -1,5 +1,3 @@
-import os
-
 import discord
 from discord.ext import commands
 
@@ -45,17 +43,6 @@ Remember: Stick to verifiable facts only. If uncertain, state that the informati
 
 
 class Truth(commands.Cog):
-    def __init__(self):
-        self._ai_client = None
-
-    @property
-    def ai_client(self):
-        if self._ai_client is None:
-            import groq
-
-            self._ai_client = groq.Groq(api_key=os.getenv("GROQ_API_KEY"))
-        return self._ai_client
-
     @commands.command(name="truth")
     async def truth(self, ctx: commands.Context):
         referenced_message = await get_message_reference(ctx.message)
@@ -74,4 +61,4 @@ class Truth(commands.Cog):
     async def fact_check(self, message: discord.Message) -> str:
         message_date = message.edited_at if message.edited_at else message.created_at
         prompt = TRUTH_PROMPT.format(user_name=message.author.display_name, user_message=message.content, date=message_date.strftime("%B %d, %Y"))
-        return complete(self.ai_client, prompt)
+        return complete(prompt)
