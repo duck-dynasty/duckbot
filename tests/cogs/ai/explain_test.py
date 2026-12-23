@@ -38,6 +38,7 @@ def test_create_client(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "fake_key")
     clazz = Explain()
     assert clazz.ai_client is clazz._ai_client and clazz._ai_client is not None
+    assert clazz.ai_client.max_retries == 0
 
 
 async def test_explain_on_what_bot_message(clazz, bot_message):

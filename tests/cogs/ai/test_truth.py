@@ -96,6 +96,7 @@ def test_create_client(monkeypatch):
     assert clazz._ai_client is None
     assert clazz.ai_client == clazz._ai_client
     assert clazz._ai_client is not None
+    assert clazz.ai_client.max_retries == 0
 
 
 def test_reuse_client(truth, mock_ai_client):

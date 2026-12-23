@@ -28,7 +28,7 @@ class Explain(commands.Cog):
         if self._ai_client is None:
             import groq
 
-            self._ai_client = groq.Groq(api_key=os.getenv("GROQ_API_KEY"))
+            self._ai_client = groq.Groq(api_key=os.getenv("GROQ_API_KEY"), max_retries=0)
         return self._ai_client
 
     @commands.Cog.listener("on_message")
