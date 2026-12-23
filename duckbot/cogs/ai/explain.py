@@ -21,14 +21,11 @@ Keep it to a few short sentences, formatted with Discord-friendly markdown."""
 class Explain(commands.Cog):
     @commands.Cog.listener("on_message")
     async def explain_on_what(self, message: discord.Message):
-        if not message.author.bot and self.is_what(message):
+        if not message.author.bot and re.fullmatch(r"(what|wut|wat|whut|wha|wuh|huh)[?!]*", message.content.strip(), re.IGNORECASE):
             referenced_message = await get_message_reference(message)
             if referenced_message:
                 async with message.channel.typing():
                     await message.reply(await self.explain(referenced_message))
-
-    def is_what(self, message: discord.Message) -> bool:
-        return re.fullmatch(r"(what|wut|wat|whut|wha|wuh|huh)[?!]*", message.content.strip(), re.IGNORECASE) is not None
 
     async def explain(self, message: discord.Message) -> str:
         history = [m async for m in message.channel.history(limit=5, before=message)]

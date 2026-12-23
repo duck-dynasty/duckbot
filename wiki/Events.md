@@ -86,7 +86,7 @@ Reply to a confusing message with _what_ (or _wut_, _wat_, _wuh_, _huh_, with or
 
 ## Mentions
 
-Mention DuckBot, or reply to one of its messages with the ping on, and DuckBot will respond using AI, with the few messages before it as context.
+Mention DuckBot with an @ and it will respond using AI, with the few messages before it as context.
 
 > Human: I'm in love with @DuckBot\
 > DuckBot: I'm just a program and cannot reciprocate.

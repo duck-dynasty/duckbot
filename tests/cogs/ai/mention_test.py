@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 from groq.types import Model
 
-from duckbot.cogs.ai import Explain, Mention
+from duckbot.cogs.ai import Mention
 from duckbot.util.messages import MAX_MESSAGE_LENGTH
 from tests import list_as_async_generator
 
@@ -19,14 +19,14 @@ def ai_client():
 
 @pytest.fixture
 def clazz(bot, ai_client):
-    return Mention(bot, Explain())
+    return Mention(bot)
 
 
 @pytest.fixture
 def mention(bot, message):
     message.content = message.clean_content = "I'm in love with @DuckBot"
     message.author.display_name = "Human1"
-    message.mentions = [bot.user]
+    message.raw_mentions = [bot.user.id]
     message.reference = None
     message.channel.history.return_value = list_as_async_generator([])
     return message
@@ -43,19 +43,14 @@ def prompt(ai_client):
 
 
 async def test_respond_to_mention_bot_message(clazz, bot, bot_message):
-    bot_message.mentions = [bot.user]
+    bot_message.raw_mentions = [bot.user.id]
     await clazz.respond_to_mention(bot_message)
     bot_message.reply.assert_not_called()
 
 
-async def test_respond_to_mention_not_mentioned(clazz, mention):
-    mention.mentions = []
-    await clazz.respond_to_mention(mention)
-    mention.reply.assert_not_called()
-
-
-async def test_respond_to_mention_left_to_explain(clazz, mention):
-    mention.content = "what?"
+async def test_respond_to_mention_only_reply_ping(clazz, bot, mention):
+    mention.mentions = [bot.user]
+    mention.raw_mentions = []
     await clazz.respond_to_mention(mention)
     mention.reply.assert_not_called()
 
