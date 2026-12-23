@@ -84,6 +84,13 @@ Reply to a confusing message with _what_ (or _wut_, _wat_, _wuh_, _huh_, with or
 > Human 2 (replying): huh?\
 > DuckBot: The president is pressuring a big company to set up a token manufacturing plant so it can avoid paying tariffs.
 
+## Mentions
+
+Mention DuckBot, or reply to one of its messages with the ping on, and DuckBot will respond using AI, with the few messages before it as context.
+
+> Human: I'm in love with @DuckBot\
+> DuckBot: I'm just a program and cannot reciprocate.
+
 ## DuckBoard
 
 DuckBot has a very small chance to react to any message with 🦆 .
