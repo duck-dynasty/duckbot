@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 from groq.types import Model
 
-from duckbot.cogs.ai import Mention
+from duckbot.cogs.ai import Explain, Mention
 from duckbot.util.messages import MAX_MESSAGE_LENGTH
 from tests import list_as_async_generator
 
@@ -19,7 +19,7 @@ def ai_client():
 
 @pytest.fixture
 def clazz(bot, ai_client):
-    return Mention(bot)
+    return Mention(bot, Explain())
 
 
 @pytest.fixture

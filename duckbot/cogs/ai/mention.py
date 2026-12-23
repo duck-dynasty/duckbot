@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from duckbot.cogs.ai.explain import WHAT_PATTERN
+from duckbot.cogs.ai.explain import Explain
 from duckbot.cogs.ai.groq_api import complete
 from duckbot.util.messages import MAX_MESSAGE_LENGTH, get_message_reference
 
@@ -19,14 +19,15 @@ Keep it to one to three short sentences, formatted with Discord-friendly markdow
 
 
 class Mention(commands.Cog):
-    def __init__(self, bot):
+    def __init__(self, bot, explain: Explain):
         self.bot = bot
+        self.explain = explain
 
     @commands.Cog.listener("on_message")
     async def respond_to_mention(self, message: discord.Message):
         if message.author.bot or self.bot.user not in message.mentions:
             return
-        if WHAT_PATTERN.fullmatch(message.content.strip()):  # handled by Explain
+        if self.explain.is_what(message):  # handled by Explain
             return
         async with message.channel.typing():
             response = await self.respond(message)
