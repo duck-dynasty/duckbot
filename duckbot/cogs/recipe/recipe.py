@@ -13,6 +13,11 @@ class Recipe(commands.Cog):
         return random.choice(recipe_list)
 
     @staticmethod
+    def is_vegan(recipe):
+        """Check if a recipe calls itself vegan."""
+        return "vegan" in f"{recipe['name']} {recipe['description']}".lower()
+
+    @staticmethod
     def parse_recipes(html_content):
         """Parse raw HTML from allrecipes to find a list of recipes."""
         recipe_list = []
@@ -28,7 +33,8 @@ class Recipe(commands.Cog):
                 data["url"] = article.find("a", href=re.compile(r"^https://www\.allrecipes\.com/recipe/"))["href"]
                 data["rating"] = len(article.find_all("span", {"class": "rating-star active"}))
 
-                recipe_list.append(data)
+                if not Recipe.is_vegan(data):
+                    recipe_list.append(data)
             except Exception:
                 pass
 

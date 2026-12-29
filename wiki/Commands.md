@@ -56,6 +56,7 @@ Do you crave a particular food but want an arbitrary recipe?
 
 - Run the `!recipe` command with an argument to search for a specific recipe with a random result.
 - Run the `!recipe` command with no argument to blindly return any recipe.
+- Vegan recipes are never returned.
 
 ## Dogs
 

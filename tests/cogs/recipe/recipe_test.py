@@ -45,6 +45,13 @@ def test_parse_recipes_no_content_returns_empty(clazz):
     assert response == expected_response
 
 
+@pytest.mark.parametrize("vegan", [{"name": "Vegan Chili"}, {"description": "A hearty vegan chili."}])
+def test_parse_recipes_skips_vegan_recipes(clazz, vegan):
+    mock_data = get_mock_data("test1", 5)
+    response = clazz.parse_recipes(json_articles(mock_data | vegan, mock_data))
+    assert response == [mock_data] * 5
+
+
 def test_select_recipes_with_one_return_one(clazz):
     recipe_list = [get_mock_data("test1", 5)]
     response = clazz.select_recipe(recipe_list)
