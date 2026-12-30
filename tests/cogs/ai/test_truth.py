@@ -34,19 +34,17 @@ def completion_call(model):
 
 
 @pytest.fixture
-@mock.patch("groq.Groq")
-def mock_ai_client(mock_groq):
-    instance = mock_groq.return_value
-    instance.models.list.return_value.data = [chat_model("chat", 1)]
-    instance.chat.completions.create.return_value = mock.Mock(choices=[mock.Mock(message=mock.Mock(content="Fact-checked response."))])
-    return instance
+def mock_ai_client():
+    with mock.patch("duckbot.cogs.ai.groq_api.ai_client") as get_client:
+        instance = get_client.return_value
+        instance.models.list.return_value.data = [chat_model("chat", 1)]
+        instance.chat.completions.create.return_value = mock.Mock(choices=[mock.Mock(message=mock.Mock(content="Fact-checked response."))])
+        yield instance
 
 
 @pytest.fixture
 def truth(mock_ai_client):
-    clazz = bind_commands(Truth())
-    clazz._ai_client = mock_ai_client
-    return clazz
+    return bind_commands(Truth())
 
 
 @pytest.fixture
@@ -90,26 +88,13 @@ async def mock_get_message_reference():
         yield
 
 
-def test_create_client(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "fake_key")
-    clazz = Truth()
-    assert clazz._ai_client is None
-    assert clazz.ai_client == clazz._ai_client
-    assert clazz._ai_client is not None
-
-
-def test_reuse_client(truth, mock_ai_client):
-    truth._ai_client = mock_ai_client
-    assert truth.ai_client == mock_ai_client
-
-
 async def test_fact_check_response(truth, message):
     response = await truth.fact_check(message)
     assert response == "Fact-checked response."
 
 
-async def test_fact_check_uses_newest_chat_model(truth, message):
-    truth.ai_client.models.list.return_value.data = [
+async def test_fact_check_uses_newest_chat_model(truth, mock_ai_client, message):
+    mock_ai_client.models.list.return_value.data = [
         chat_model("old-chat", 1),
         chat_model("new-chat", 2),
         model("whisper", 3, active=True, output_modalities=["transcription"]),
@@ -118,19 +103,19 @@ async def test_fact_check_uses_newest_chat_model(truth, message):
         model("inactive", 6, active=False, output_modalities=["text"], supported_features=["tools"]),
     ]
     await truth.fact_check(message)
-    truth.ai_client.chat.completions.create.assert_called_once_with(model="new-chat", max_tokens=2000, temperature=0, messages=[{"role": "user", "content": mock.ANY}])
+    mock_ai_client.chat.completions.create.assert_called_once_with(model="new-chat", max_tokens=2000, temperature=0, messages=[{"role": "user", "content": mock.ANY}])
 
 
-async def test_fact_check_falls_back_to_next_model_when_rate_limited(truth, message):
-    truth.ai_client.models.list.return_value.data = [chat_model("old-chat", 1), chat_model("new-chat", 2)]
-    truth.ai_client.chat.completions.create.side_effect = rate_limited("new-chat")
+async def test_fact_check_falls_back_to_next_model_when_rate_limited(truth, mock_ai_client, message):
+    mock_ai_client.models.list.return_value.data = [chat_model("old-chat", 1), chat_model("new-chat", 2)]
+    mock_ai_client.chat.completions.create.side_effect = rate_limited("new-chat")
     assert await truth.fact_check(message) == "Fact-checked response."
-    truth.ai_client.chat.completions.create.assert_has_calls([completion_call("new-chat"), completion_call("old-chat")])
+    mock_ai_client.chat.completions.create.assert_has_calls([completion_call("new-chat"), completion_call("old-chat")])
 
 
-async def test_fact_check_raises_when_every_model_is_rate_limited(truth, message):
-    truth.ai_client.models.list.return_value.data = [chat_model("old-chat", 1), chat_model("new-chat", 2)]
-    truth.ai_client.chat.completions.create.side_effect = rate_limited("old-chat", "new-chat")
+async def test_fact_check_raises_when_every_model_is_rate_limited(truth, mock_ai_client, message):
+    mock_ai_client.models.list.return_value.data = [chat_model("old-chat", 1), chat_model("new-chat", 2)]
+    mock_ai_client.chat.completions.create.side_effect = rate_limited("old-chat", "new-chat")
     with pytest.raises(RuntimeError, match="every Groq chat model is rate limited or unavailable"):
         await truth.fact_check(message)
 
@@ -158,7 +143,7 @@ async def test_truth_with_reference(truth, ctx):
     ctx.message.delete.assert_called()
 
 
-async def test_fact_check_uses_edited_timestamp_when_available(truth):
+async def test_fact_check_uses_edited_timestamp_when_available(truth, mock_ai_client):
     # Create a message with both created and edited timestamps
     message = mock.MagicMock(spec=discord.Message)
     message.content = "This is an edited message."
@@ -169,6 +154,6 @@ async def test_fact_check_uses_edited_timestamp_when_available(truth):
     await truth.fact_check(message)
 
     # Verify the AI client was called with the edited date
-    call_args = truth.ai_client.chat.completions.create.call_args
+    call_args = mock_ai_client.chat.completions.create.call_args
     prompt_text = call_args.kwargs["messages"][0]["content"]
     assert "January 16, 2024" in prompt_text  # Should use edited date, not created date
