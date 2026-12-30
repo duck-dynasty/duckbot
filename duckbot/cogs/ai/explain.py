@@ -1,4 +1,3 @@
-import os
 import re
 
 import discord
@@ -20,17 +19,6 @@ Keep it to a few short sentences, formatted with Discord-friendly markdown."""
 
 
 class Explain(commands.Cog):
-    def __init__(self):
-        self._ai_client = None
-
-    @property
-    def ai_client(self):
-        if self._ai_client is None:
-            import groq
-
-            self._ai_client = groq.Groq(api_key=os.getenv("GROQ_API_KEY"))
-        return self._ai_client
-
     @commands.Cog.listener("on_message")
     async def explain_on_what(self, message: discord.Message):
         if not message.author.bot and re.fullmatch(r"(what|wut|wat|whut|wha|wuh|huh)[?!]*", message.content.strip(), re.IGNORECASE):
@@ -43,4 +31,4 @@ class Explain(commands.Cog):
         history = [m async for m in message.channel.history(limit=5, before=message)]
         conversation = "\n".join(f"{m.author.display_name}: {m.clean_content}" for m in reversed(history))
         prompt = EXPLAIN_PROMPT.format(user_name=message.author.display_name, user_message=message.clean_content, conversation=conversation)
-        return complete(self.ai_client, prompt)
+        return complete(prompt)
