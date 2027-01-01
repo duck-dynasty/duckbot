@@ -97,9 +97,12 @@ def balance(inputs: str, outputs: str) -> Balancer:
     snapped_in, snapped_out = snapped[:split], snapped[split:]
     if sum(snapped_in) == sum(snapped_out):
         return Balancer(snapped_in, snapped_out)
-    if sum(in_rates) != sum(out_rates):
-        raise ValueError(f"Inputs total {float(sum(in_rates)):.10g}/min, but outputs total {float(sum(out_rates)):.10g}/min.")
-    return Balancer(in_rates, out_rates)
+    if sum(in_rates) == sum(out_rates):
+        return Balancer(in_rates, out_rates)
+    leftover = sum(snapped_in) - sum(snapped_out)
+    if 0 < leftover <= MAX_BELT_RATE:
+        return Balancer(snapped_in, snapped_out + [leftover])
+    raise ValueError(f"Inputs total {float(sum(in_rates)):.10g}/min, but outputs total {float(sum(out_rates)):.10g}/min.")
 
 
 def _parse_rates(text: str) -> List[Fraction]:

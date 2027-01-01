@@ -39,10 +39,26 @@ def test_balance_repeating_decimals_returns_fractions(outputs):
     assert output_rates(balance("100", outputs)) == [Fraction(100, 3)] * 3
 
 
-@pytest.mark.parametrize("outputs", ["25", "30.004"])
-def test_balance_totals_differ_raises(outputs):
-    with pytest.raises(ValueError, match=f"Inputs total 30/min, but outputs total {outputs}/min."):
-        balance("30", outputs)
+@pytest.mark.parametrize(
+    "inputs,outputs,leftover",
+    [
+        ("10", "1,2,3", 4),
+        ("1200/1200", "1200", 1200),
+        ("100", "33.33/33.33", Fraction(100, 3)),
+        ("100", "16.67/16.67/16.67", 50),
+    ],
+)
+def test_balance_outputs_below_inputs_adds_leftover_output(inputs, outputs, leftover):
+    balancer = balance(inputs, outputs)
+    assert output_rates(balancer)[-1] == leftover
+    assert sum(output_rates(balancer)) == sum(Fraction(r) for r in inputs.split("/"))
+    assert_flow_is_possible(balancer)
+
+
+@pytest.mark.parametrize("inputs,outputs,total", [("30", "30.004", 30), ("1200/1200", "1199", 2400)])
+def test_balance_totals_differ_raises(inputs, outputs, total):
+    with pytest.raises(ValueError, match=f"Inputs total {total}/min, but outputs total {outputs}/min."):
+        balance(inputs, outputs)
 
 
 @pytest.mark.parametrize("rate", ["", "ore", "0", "1201", "inf"])

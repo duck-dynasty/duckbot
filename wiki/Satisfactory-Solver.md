@@ -139,7 +139,7 @@ Slooped up machines are depicted in the recipe name. It will be something like _
 
 Draws a load balancer which splits `inputs` into exactly `outputs` using only splitters and mergers. Both are lists of rates per minute, separated by slashes, commas, or spaces. For example, `/satisfy balance 30 1/29` splits 30/min into 1/min and 29/min. This does not use the factory at all.
 
-The inputs and outputs need to have the same total. Dashed belts loop back into the system. Each belt is labelled with its rate so you know which tier to build, though the diagram can use up to Mk.6 belts (1200/min).
+If the outputs total less than the inputs, the leftover becomes one more output. For example, `/satisfy balance 10 1/2/3` adds an output of 4/min. The leftover has to fit on one belt, and the outputs cannot total more than the inputs. Dashed belts loop back into the system. Each belt is labelled with its rate so you know which tier to build, though the diagram can use up to Mk.6 belts (1200/min).
 
 The balancer aims to use few buildings, but it is not guaranteed to be the smallest one possible.
 
